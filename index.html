@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Strings We Never Cut</title>
+
+<style>
+    body {
+        margin: 0;
+        background: #fdfbfb;
+        color: #2b2b2b;
+        font-family: 'Courier New', monospace;
+        display: flex;
+        justify-content: center;
+        overflow-x: hidden;
+    }
+
+    .main-layout {
+        display: flex;
+        width: 95%;
+        max-width: 1200px;
+        padding: 40px 20px;
+        gap: 40px;
+        align-items: flex-start;
+    }
+
+    .container {
+        flex: 1;
+        max-width: 600px;
+    }
+
+    
+    .flower-container {
+        flex: 1;
+        display: none; 
+        flex-direction: column;
+        align-items: center;
+        position: sticky;
+        top: 50px;
+        animation: fadeIn 2s ease-in;
+    }
+
+    .flower-window {
+        width: 100%; 
+        height: 500px; 
+        border-radius: 20px; 
+        overflow: hidden; 
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    .message-box {
+        margin-top: -50px;
+        text-align: center;
+        z-index: 10;
+        background: rgba(255, 255, 255, 0.9);
+        padding: 20px;
+        border-radius: 15px;
+        max-width: 300px;
+        border: 1px solid #ffb7c5;
+        position: relative;
+    }
+
+    .btn-yes {
+        margin-top: 15px;
+        padding: 12px 25px;
+        background: #ffb7c5;
+        color: white;
+        border: none;
+        border-radius: 25px;
+        cursor: pointer;
+        font-family: 'Courier New', monospace;
+        font-weight: bold;
+        transition: 0.3s;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .btn-yes:hover { background: #ff8fa3; transform: scale(1.05); }
+
+    /* CUSTOM MODAL STYLES */
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(0,0,0,0.4);
+        backdrop-filter: blur(4px);
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        animation: fadeIn 0.3s ease;
+    }
+
+    .modal-card {
+        background: white;
+        padding: 30px;
+        border-radius: 20px;
+        text-align: center;
+        max-width: 350px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+
+    .modal-card h3 { margin-top: 0; color: #ff4d6d; }
+    .modal-btns { display: flex; gap: 10px; justify-content: center; margin-top: 20px; }
+    
+    .btn-confirm { background: #ff4d6d; color: white; border: none; padding: 10px 20px; border-radius: 20px; cursor: pointer; font-weight: bold; }
+    .btn-cancel { background: #eee; color: #666; border: none; padding: 10px 20px; border-radius: 20px; cursor: pointer; }
+
+    /* TIMER STYLING */
+    #timerDisplay {
+        font-size: 16px;
+        color: #ff4d6d;
+        font-weight: bold;
+        margin-top: 10px;
+        line-height: 1.6;
+    }
+
+    /* ORIGINAL STYLES */
+    .video-title { text-align: center; margin-bottom: 10px; font-size: 14px; color: #6b6b6b; letter-spacing: 2px; text-transform: lowercase; }
+    .video-box { width: 100%; border-radius: 12px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,0.1); background: white; }
+    video { width: 100%; display: block; }
+    .video-caption { text-align: center; margin-top: 10px; font-size: 14px; color: #444; }
+    .code { white-space: pre-wrap; line-height: 1.6; font-size: 14px; border-right: 2px solid #444; width: 100%; overflow: hidden; animation: blink 0.8s infinite; margin-top: 25px; color: #2b2b2b; }
+    @keyframes blink { 50% { border-color: transparent; } }
+    .comment { color: #1b8f4b; }
+    .closing { margin-top: 30px; font-size: 15px; text-align: center; color: #333; line-height: 1.6; display: none; }
+    .heart-container { margin-top: 20px; display: none; justify-content: center; }
+    .heart { font-size: 40px; cursor: pointer; color: #ff4d6d; animation: heartbeat 1.2s infinite; }
+    @keyframes heartbeat { 0%, 50%, 100% { transform: scale(1); } 25%, 75% { transform: scale(1.15); } }
+    
+    .popup { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 100; }
+    .popup img { max-width: 80%; border-radius: 12px; }
+    .popup.active { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    @media (max-width: 900px) {
+        .main-layout { flex-direction: column; align-items: center; }
+        .flower-container { position: relative; top: 0; width: 100%; }
+    }
+</style>
+</head>
+<body>
+
+<div class="main-layout">
+    <div class="container">
+        <div class="video-title">a special memory - April 19, 2026</div>
+        <div class="video-box">
+            <video controls>
+                <source src="you.mp4" type="video/mp4">
+            </video>
+        </div>
+        <div class="video-caption">Every moment with you looks like this in my head.</div>
+        <div class="code" id="typewriter"></div>
+        <div class="closing" id="closing"></div>
+        <div class="heart-container" id="heartWrap">
+            <div class="heart" onclick="showPopup()">❤</div>
+        </div>
+    </div>
+
+    <div class="flower-container" id="flowerSection">
+        <div class="flower-window">
+            <iframe src="flower.html" style="width: 100%; height: 100%; border: none;"></iframe>
+        </div>
+        <div class="message-box">
+            <p id="flowerMessage">no pressure a small moment for us,<br>time since we chose each other:</p>
+            <div id="actionArea">
+                <button class="btn-yes" onclick="showModal()">Yes?</button>
+            </div>
+            <div id="timerDisplay"></div>
+        </div>
+    </div>
+</div>
+
+<div class="popup" id="popup" onclick="hidePopup()">
+    <img src="youandme.jfif" alt="memory">
+</div>
+
+<div class="modal-overlay" id="confirmModal">
+    <div class="modal-card">
+        <h3>Wait...</h3>
+        <p>Are you sure? This will start our timer and mark this moment forever.</p>
+        <div class="modal-btns">
+            <button class="btn-cancel" onclick="hideModal()">Maybe later</button>
+            <button class="btn-confirm" onclick="startRelationship()">I'm sure</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const text = [
+`/**
+* Strings We Never Cut
+*/
+Do you remember the first time we talked?
+// First year college — where something quietly started to feel different.
+We gave each other a chance — no labels, no promises;
+Just two people slowly figuring out what “us” meant.
+Somewhere along the way, it all felt natural;
+// Like talking to you became part of my routine.
+Silence didn’t feel awkward anymore;
+It just felt… comfortable when it was you.
+And time with you?
+It always felt a little too fast.
+// From random conversations to moments I didn’t want to end.`,
+`Somewhere along the way, things changed;
+But somehow… we found our way back.\n\n`,
+`And maybe that’s what matters most—
+Not how everything started,
+But how we’re still here.\n\n`,
+`With you, even the quiet feels right;`,
+`// Like I don’t have to try so hard to belong.\n\n`,
+`There’s something about us that feels familiar;
+Like no matter where we go, we’ll find each other again.\n\n`,
+`And honestly…
+I’m just glad it’s still you.`
+];
+
+let i = 0, j = 0, current = "";
+
+function typeWriter() {
+    if (i < text.length) {
+        if (j < text[i].length) {
+            current += text[i].charAt(j);
+            document.getElementById("typewriter").innerHTML = current.replace(/\/\/(.+)/g, '<span class="comment">//$1</span>');
+            j++;
+            setTimeout(typeWriter, 55);
+        } else {
+            current += "\n";
+            i++; j = 0;
+            setTimeout(typeWriter, 200);
+        }
+    } else {
+        document.getElementById("closing").style.display = "block";
+        document.getElementById("closing").innerHTML = `And if you ever feel tired again…<br>you can always rest on my shoulder.<br><br>Just touch the heart.`;
+        document.getElementById("heartWrap").style.display = "flex";
+        document.getElementById("flowerSection").style.display = "flex";
+    }
+}
+
+// Modal Controls
+function showModal() { document.getElementById('confirmModal').style.display = 'flex'; }
+function hideModal() { document.getElementById('confirmModal').style.display = 'none'; }
+
+function startRelationship() {
+    hideModal();
+    const startTime = new Date().getTime();
+    localStorage.setItem("chosenDate", startTime);
+    showTimer();
+}
+
+function showTimer() {
+    document.getElementById("actionArea").innerHTML = "<p style='font-size:14px; color:#ff8fa3;'>Always you. Always us. ✨</p>";
+    setInterval(updateTimer, 1000);
+    updateTimer();
+}
+
+function updateTimer() {
+    const start = localStorage.getItem("chosenDate");
+    if (!start) return;
+
+    const now = new Date().getTime();
+    const diff = now - start;
+
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    const secs = Math.floor((diff % (1000 * 60)) / 1000);
+
+    document.getElementById("timerDisplay").innerHTML = 
+        `${days}d ${hours}h ${mins}m ${secs}s`;
+}
+
+function showPopup() { document.getElementById('popup').classList.add('active'); }
+function hidePopup() { document.getElementById('popup').classList.remove('active'); }
+
+window.onload = () => {
+    typeWriter();
+    if(localStorage.getItem("chosenDate")) {
+        showTimer();
+    }
+};
+</script>
+
+</body>
+</html>
